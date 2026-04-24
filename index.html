@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0a0a" />
+<meta name="description" content="Guia interativo completo de como usar Claude no VSCode: instalação, comandos, slash commands, atalhos e boas práticas." />
+<meta name="keywords" content="claude, vscode, claude code, ai coding, anthropic, terminal, tutorial" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Claude × VSCode — Guia Completo" />
+<meta property="og:description" content="Guia interativo completo de como usar Claude no VSCode: comandos, atalhos e fluxo de trabalho." />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Claude × VSCode — Guia Completo" />
+<meta name="twitter:description" content="Guia interativo completo de como usar Claude no VSCode." />
+
+<title>Claude × VSCode — Guia Completo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a0a;
+    --bg-2: #121212;
+    --bg-3: #1a1a1a;
+    --ink: #f4f1ea;
+    --ink-dim: #9a948a;
+    --ink-faint: #555047;
+    --accent: #d97757;          /* Claude-ish terracotta */
+    --accent-2: #e8b583;
+    --line: #2a2825;
+    --green: #7aa96c;
+    --blue: #6b8cb8;
+    --yellow: #d4a96a;
+    --red: #c97064;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(217,119,87,0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(107,140,184,0.05) 0%, transparent 40%);
+  }
+
+  /* Grain overlay */
+  body::before{
+    content:"";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ======= NAV ======= */
+  nav{
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    padding: 16px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,10,10,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-dot{
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1; transform:scale(1)}
+    50%{opacity:0.5; transform:scale(1.2)}
+  }
+  .nav-links{
+    display: flex;
+    gap: 28px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+  .nav-links a{
+    color: var(--ink-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .nav-links a:hover{color: var(--accent)}
+
+  /* ======= HERO ======= */
+  .hero{
+    min-height: 100vh;
+    padding: 140px 40px 80px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 80px;
+    max-width: 1400px;
+    margin: 0 auto;
+    align-items: center;
+    position: relative;
+  }
+  .hero-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-label::before{
+    content:'';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .hero h1{
+    font-family:'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(48px, 7vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 32px;
+  }
+  .hero h1 em{
+    font-style: italic;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .hero h1 .slash{
+    color: var(--ink-faint);
+    font-weight: 300;
+    margin: 0 0.1em;
+  }
+  .hero-sub{
+    font-size: 18px;
+    color: var(--ink-dim);
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+  .hero-cta{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    padding: 14px 28px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+  .btn.primary{
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+  }
+  .btn:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn.primary:hover{
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: var(--bg);
+  }
+
+  /* Hero terminal mockup */
+  .terminal-mock{
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(217,119,87,0.1);
+    transform: perspective(1500px) rotateY(-8deg) rotateX(3deg);
+    transition: transform 0.4s;
+  }
+  .terminal-mock:hover{
+    transform: perspective(1500px) rotateY(-4deg) rotateX(1deg);
+  }
+  .terminal-header{
+    background: var(--bg-3);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .dot{width:12px; height:12px; border-radius:50%}
+  .dot.r{background:#ff5f57}
+  .dot.y{background:#febc2e}
+  .dot.g{background:#28c840}
+  .term-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .terminal-body{
+    padding: 20px 24px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 340px;
+  }
+  .line{display: block}
+  .prompt{color: var(--green)}
+  .cmd{color: var(--ink)}
+  .comment{color: var(--ink-faint)}
+  .output{color: var(--ink-dim)}
+  .highlight{color: var(--accent)}
+  .key{color: var(--yellow)}
+  .str{color: var(--blue)}
+  .cursor{
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink{
+    50%{opacity:0}
+  }
+
+  /* ======= SECTIONS ======= */
+  section{
+    padding: 120px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .section-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title{
+    font-family:'Fraunces', serif;
+    font-weight: 300;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 900px;
+  }
+  .section-title em{font-style:italic; color: var(--accent)}
+  .section-desc{
+    font-size: 18px;
+    color: var(--ink-dim);
+    max-width: 640px;
+    margin-bottom: 64px;
+  }
+
+  /* ======= INSTALL CARDS ======= */
+  .install-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 2px;
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .install-card{
+    background: var(--bg);
+    padding: 40px;
+    transition: background 0.3s;
+    position: relative;
+  }
+  .install-card:hover{background: var(--bg-2)}
+  .install-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    letter-spacing: 0.2em;
+  }
+  .install-card h3{
+    font-family:'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .install-card p{
+    color: var(--ink-dim);
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  .code-inline{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-3);
+    padding: 12px 16px;
+    border-left: 2px solid var(--accent);
+    color: var(--ink);
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* ======= FEATURES ======= */
+  .features-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-bottom: 80px;
+  }
+  .feature{
+    background: var(--bg);
+    padding: 48px 40px;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature::before{
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.4s;
+  }
+  .feature:hover::before{width:100%}
+  .feature:hover{background: var(--bg-2)}
+  .feature-icon{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--accent);
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+  .feature h3{
+    font-family:'Fraunces', serif;
+    font-weight: 400;
+    font-size: 28px;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+  .feature p{
+    color: var(--ink-dim);
+    font-size: 15px;
+    margin-bottom: 20px;
+  }
+  .feature-kbd{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+  .feature-kbd kbd{
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    border-radius: 3px;
+    color: var(--ink);
+    margin: 0 2px;
+  }
+
+  /* ======= COMMANDS TABLE ======= */
+  .cmd-section{
+    background: var(--bg-2);
+    margin: 0 -40px;
+    padding: 120px 40px;
+  }
+  .cmd-tabs{
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+  }
+  .cmd-tab{
+    font-family:'JetBrains Mono', monospace;
+    padding: 14px 24px;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    color: var(--ink-dim);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .cmd-tab:hover{color: var(--ink)}
+  .cmd-tab.active{
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .cmd-list{
+    display: none;
+  }
+  .cmd-list.active{
+    display: block;
+    animation: fadeIn 0.4s;
+  }
+  @keyframes fadeIn{
+    from{opacity:0; transform: translateY(10px)}
+    to{opacity:1; transform: translateY(0)}
+  }
+  .cmd-row{
+    display: grid;
+    grid-template-columns: 280px 1fr auto;
+    gap: 32px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .cmd-code{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .cmd-desc{
+    color: var(--ink-dim);
+    font-size: 15px;
+  }
+  .copy-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .copy-btn.copied{
+    background: var(--green);
+    color: var(--bg);
+    border-color: var(--green);
+  }
+
+  /* ======= WORKFLOW ======= */
+  .workflow{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .step{
+    position: relative;
+    padding-top: 40px;
+  }
+  .step::before{
+    content: '';
+    position: absolute;
+    top: 20px; left: 0; right: 0;
+    height: 1px;
+    background: var(--line);
+  }
+  .step::after{
+    content: '';
+    position: absolute;
+    top: 14px; left: 0;
+    width: 14px; height: 14px;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .step-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    margin-bottom: 16px;
+  }
+  .step h4{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .step p{
+    color: var(--ink-dim);
+    font-size: 14px;
+  }
+
+  /* ======= INTERACTIVE PLAYGROUND ======= */
+  .playground{
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 40px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .pg-input{
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-3);
+  }
+  .pg-input .prefix{
+    font-family:'JetBrains Mono', monospace;
+    padding: 16px 20px;
+    color: var(--accent);
+    border-right: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .pg-input input{
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 16px 20px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .pg-input input::placeholder{color: var(--ink-faint)}
+  .pg-output{
+    padding: 24px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    min-height: 200px;
+    color: var(--ink-dim);
+    line-height: 1.8;
+  }
+  .try-buttons{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .try-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 8px 14px;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    color: var(--ink-dim);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .try-btn:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ======= TIPS ======= */
+  .tips-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .tip{
+    padding: 32px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .tip-num{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-size: 64px;
+    font-weight: 300;
+    color: var(--accent);
+    line-height: 0.8;
+    margin-bottom: 20px;
+  }
+  .tip h4{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .tip p{
+    color: var(--ink-dim);
+    font-size: 14px;
+  }
+
+  /* ======= FOOTER ======= */
+  footer{
+    border-top: 1px solid var(--line);
+    padding: 60px 40px 40px;
+    margin-top: 120px;
+    text-align: center;
+  }
+  footer p{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+  }
+  .footer-deco{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-size: 120px;
+    font-weight: 300;
+    color: var(--line);
+    line-height: 0.8;
+    margin-bottom: 40px;
+  }
+
+  /* ======= RESPONSIVE ======= */
+
+  /* Tablet landscape */
+  @media(max-width: 1100px){
+    .hero{
+      gap: 50px;
+      padding: 130px 32px 80px;
+    }
+    section{padding: 100px 32px}
+    .workflow{grid-template-columns: repeat(2, 1fr)}
+    .tips-grid{grid-template-columns: repeat(2, 1fr)}
+  }
+
+  /* Tablet */
+  @media(max-width: 900px){
+    nav{padding: 14px 20px}
+    .nav-links{
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      max-width: 60%;
+      scrollbar-width: none;
+    }
+    .nav-links::-webkit-scrollbar{display: none}
+    .logo{font-size: 12px}
+
+    section, .hero{padding: 80px 24px}
+    .hero{
+      grid-template-columns: 1fr;
+      padding-top: 110px;
+      gap: 48px;
+    }
+    .hero h1{font-size: clamp(44px, 10vw, 72px)}
+    .terminal-mock{transform: none}
+    .terminal-mock:hover{transform: none}
+
+    .features-grid{grid-template-columns: 1fr}
+    .install-grid{grid-template-columns: 1fr}
+    .workflow{grid-template-columns: 1fr; gap: 40px}
+    .tips-grid{grid-template-columns: 1fr}
+
+    .cmd-row{
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 18px 0;
+    }
+    .copy-btn{justify-self: start}
+    .cmd-section{margin: 0 -24px; padding: 80px 24px}
+    .cmd-tabs{overflow-x: auto; flex-wrap: nowrap}
+    .cmd-tab{white-space: nowrap; padding: 12px 18px}
+  }
+
+  /* Mobile */
+  @media(max-width: 600px){
+    nav{padding: 12px 16px}
+    .nav-links{gap: 12px}
+    .nav-links a{font-size: 11px}
+    .logo{font-size: 11px; gap: 8px}
+
+    section, .hero{padding: 64px 18px}
+    .hero{padding-top: 96px; gap: 36px}
+    .hero h1{
+      font-size: clamp(40px, 11vw, 60px);
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+    .hero-sub{font-size: 16px; margin-bottom: 32px}
+    .hero-label{
+      font-size: 10px;
+      margin-bottom: 24px;
+      letter-spacing: 0.2em;
+    }
+    .hero-label::before{width: 24px}
+    .hero-cta{flex-direction: column; align-items: stretch}
+    .btn{justify-content: center; padding: 14px 20px; font-size: 12px}
+
+    .section-title{font-size: clamp(34px, 8vw, 48px); line-height: 1.02}
+    .section-desc{font-size: 16px; margin-bottom: 40px}
+    .section-label{font-size: 10px; letter-spacing: 0.2em}
+
+    .install-card{padding: 32px 24px}
+    .install-card h3{font-size: 24px}
+    .code-inline{font-size: 11px; padding: 10px 14px}
+
+    .feature{padding: 36px 24px}
+    .feature-icon{font-size: 32px; margin-bottom: 16px}
+    .feature h3{font-size: 22px}
+    .feature p{font-size: 14px}
+
+    .cmd-section{margin: 0 -18px; padding: 64px 18px}
+    .cmd-tab{padding: 10px 14px; font-size: 11px}
+    .cmd-code{font-size: 13px; word-break: break-all}
+    .cmd-desc{font-size: 14px}
+
+    .step h4{font-size: 20px}
+    .tip{padding: 24px}
+    .tip-num{font-size: 48px; margin-bottom: 14px}
+    .tip h4{font-size: 20px}
+
+    .playground{margin-top: 24px}
+    .pg-input{flex-direction: row}
+    .pg-input .prefix{padding: 14px 12px; font-size: 12px}
+    .pg-input input{padding: 14px 12px; font-size: 12px}
+    .pg-output{padding: 18px; font-size: 11px; line-height: 1.7; min-height: 180px; overflow-x: auto}
+    .try-btn{font-size: 10px; padding: 7px 12px}
+
+    .terminal-body{padding: 16px; font-size: 11px; min-height: auto}
+    .terminal-header{padding: 10px 14px}
+    .dot{width: 10px; height: 10px}
+
+    footer{padding: 48px 20px 32px}
+    .footer-deco{font-size: 80px; margin-bottom: 24px}
+    footer p{font-size: 10px; word-spacing: 2px}
+  }
+
+  /* Ultra-small / foldable */
+  @media(max-width: 380px){
+    .hero h1{font-size: 38px}
+    .section-title{font-size: 32px}
+    .nav-links{display: none}
+    .logo{font-size: 10px}
+  }
+
+  /* Better touch targets on mobile */
+  @media(hover: none) and (pointer: coarse){
+    .btn, .try-btn, .copy-btn, .cmd-tab, .nav-links a{
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .copy-btn{padding: 8px 14px}
+  }
+
+  /* Respect reduced motion */
+  @media(prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+    section{opacity: 1 !important; transform: none !important}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    CLAUDE × VSCODE
+  </div>
+  <div class="nav-links">
+    <a href="#install">Instalação</a>
+    <a href="#features">Recursos</a>
+    <a href="#commands">Comandos</a>
+    <a href="#workflow">Fluxo</a>
+    <a href="#playground">Prática</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-label">Guia interativo · 2026</div>
+    <h1>
+      Programe<br>
+      <em>com</em> <span class="slash">/</span> Claude<br>
+      direto do <em>editor</em>.
+    </h1>
+    <p class="hero-sub">
+      Um passeio completo pelo Claude Code no VSCode — da instalação ao domínio dos comandos de terminal. Slash commands, MCP, atalhos e todos os truques que você precisa saber.
+    </p>
+    <div class="hero-cta">
+      <a href="#install" class="btn primary">→ COMEÇAR AGORA</a>
+      <a href="#commands" class="btn">VER COMANDOS</a>
+    </div>
+  </div>
+
+  <div class="terminal-mock">
+    <div class="terminal-header">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+      <span class="term-title">~ claude-code</span>
+    </div>
+    <div class="terminal-body">
+      <span class="line"><span class="prompt">$</span> <span class="cmd">claude</span></span>
+      <span class="line"><span class="comment">  ✱ Iniciando Claude Code v2...</span></span>
+      <span class="line"><span class="output">  Conectado a <span class="highlight">claude-opus-4-7</span></span></span>
+      <span class="line">&nbsp;</span>
+      <span class="line"><span class="highlight">&gt;</span> <span class="cmd">Refatore o arquivo auth.js para usar async/await</span></span>
+      <span class="line">&nbsp;</span>
+      <span class="line"><span class="output">  ⎿ Lendo <span class="str">auth.js</span>...</span></span>
+      <span class="line"><span class="output">  ⎿ Analisando 247 linhas</span></span>
+      <span class="line"><span class="output">  ⎿ <span class="key">Edit</span>(auth.js) <span class="highlight">+18 -24</span></span></span>
+      <span class="line">&nbsp;</span>
+      <span class="line"><span class="output">  ✓ Callbacks convertidos para async/await</span></span>
+      <span class="line"><span class="output">  ✓ Tratamento de erros unificado</span></span>
+      <span class="line">&nbsp;</span>
+      <span class="line"><span class="highlight">&gt;</span> <span class="cursor"></span></span>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="install">
+  <div class="section-label">01 · Instalação</div>
+  <h2 class="section-title">Três caminhos para <em>começar</em>.</h2>
+  <p class="section-desc">
+    Você pode usar o Claude diretamente no VSCode via extensão oficial, ou no terminal integrado com o Claude Code CLI. Escolha o fluxo que combina com seu estilo.
+  </p>
+
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="install-num">→ OPÇÃO A</div>
+      <h3>Extensão VSCode</h3>
+      <p>A forma mais visual. Instale pelo marketplace e ganhe um painel lateral integrado, com acesso ao código aberto em abas.</p>
+      <code class="code-inline">code --install-extension anthropic.claude-code</code>
+    </div>
+
+    <div class="install-card">
+      <div class="install-num">→ OPÇÃO B</div>
+      <h3>Claude Code CLI</h3>
+      <p>Para quem vive no terminal. Instala globalmente via npm e roda em qualquer pasta do seu projeto.</p>
+      <code class="code-inline">npm install -g @anthropic-ai/claude-code</code>
+    </div>
+
+    <div class="install-card">
+      <div class="install-num">→ OPÇÃO C</div>
+      <h3>Login &amp; Setup</h3>
+      <p>Depois de instalar, autentique-se. Basta rodar o comando, abrir o link gerado e colar o token de volta.</p>
+      <code class="code-inline">claude login</code>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">02 · Recursos</div>
+  <h2 class="section-title">O que Claude faz <em>por você</em>.</h2>
+  <p class="section-desc">
+    Não é só completar código. Claude lê o projeto inteiro, edita múltiplos arquivos, roda testes, conversa com sua stack e entende o contexto do que você está construindo.
+  </p>
+
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">◐</div>
+      <h3>Edição Agêntica</h3>
+      <p>Peça em linguagem natural e Claude edita múltiplos arquivos de uma vez, mostrando diffs antes de aplicar. Aceite, rejeite ou peça mudanças.</p>
+      <div class="feature-kbd">atalho <kbd>⌘</kbd> + <kbd>I</kbd></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◑</div>
+      <h3>Chat Contextual</h3>
+      <p>Converse sobre o código aberto no editor. Use <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">@arquivo</code> para referenciar qualquer parte do seu projeto na conversa.</p>
+      <div class="feature-kbd">atalho <kbd>⌘</kbd> + <kbd>L</kbd></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◒</div>
+      <h3>Slash Commands</h3>
+      <p>Comandos rápidos para tarefas recorrentes: <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/test</code>, <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/review</code>, <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/commit</code> e outros. Você também pode criar os seus.</p>
+      <div class="feature-kbd">digite <kbd>/</kbd> no chat</div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◓</div>
+      <h3>MCP Servers</h3>
+      <p>Conecte Claude a ferramentas externas — GitHub, Postgres, Figma, Linear. Ele ganha superpoderes específicos do seu stack.</p>
+      <div class="feature-kbd">config <kbd>.mcp.json</kbd></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◔</div>
+      <h3>Execução de Terminal</h3>
+      <p>Claude roda comandos no terminal — instala pacotes, executa testes, faz build. Você vê cada comando antes de rodar.</p>
+      <div class="feature-kbd">modo <kbd>AUTO</kbd> ou <kbd>ASK</kbd></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-icon">◕</div>
+      <h3>Memória de Projeto</h3>
+      <p>Crie um <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">CLAUDE.md</code> na raiz e Claude aprende convenções, estilos e regras do seu time automaticamente.</p>
+      <div class="feature-kbd">arquivo <kbd>CLAUDE.md</kbd></div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS SECTION -->
+<div class="cmd-section" id="commands">
+  <section style="padding:0">
+    <div class="section-label">03 · Comandos do Terminal</div>
+    <h2 class="section-title">Todo o vocabulário do <em>Claude Code</em>.</h2>
+    <p class="section-desc">
+      Comandos que você digita no terminal (fora do chat) e slash commands que você usa dentro da conversa. Copie direto da tabela.
+    </p>
+
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" data-tab="cli">CLI · Terminal</button>
+      <button class="cmd-tab" data-tab="slash">Slash Commands</button>
+      <button class="cmd-tab" data-tab="flags">Flags &amp; Opções</button>
+      <button class="cmd-tab" data-tab="keys">Atalhos</button>
+    </div>
+
+    <!-- CLI -->
+    <div class="cmd-list active" data-list="cli">
+      <div class="cmd-row">
+        <div class="cmd-code">claude</div>
+        <div class="cmd-desc">Abre a sessão interativa no diretório atual. Primeiro comando que você vai digitar.</div>
+        <button class="copy-btn" data-copy="claude">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude "prompt"</div>
+        <div class="cmd-desc">Executa um prompt direto, sem entrar no modo interativo. Útil para scripts.</div>
+        <button class="copy-btn" data-copy='claude "explique o README"'>COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude -p "prompt"</div>
+        <div class="cmd-desc">Modo print: roda, imprime a resposta e encerra. Perfeito para pipes e automações.</div>
+        <button class="copy-btn" data-copy='claude -p "liste bugs"'>COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude --continue</div>
+        <div class="cmd-desc">Retoma a última conversa do diretório atual, mantendo todo o contexto anterior.</div>
+        <button class="copy-btn" data-copy="claude --continue">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude --resume</div>
+        <div class="cmd-desc">Mostra uma lista de sessões antigas para você escolher qual retomar.</div>
+        <button class="copy-btn" data-copy="claude --resume">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude login</div>
+        <div class="cmd-desc">Autentica sua conta Anthropic. Gera um link no browser.</div>
+        <button class="copy-btn" data-copy="claude login">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude logout</div>
+        <div class="cmd-desc">Desloga da sua conta. Útil em máquinas compartilhadas.</div>
+        <button class="copy-btn" data-copy="claude logout">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude mcp</div>
+        <div class="cmd-desc">Gerencia servidores MCP — adicionar, listar, remover integrações externas.</div>
+        <button class="copy-btn" data-copy="claude mcp list">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude config</div>
+        <div class="cmd-desc">Lê ou altera configurações globais: modelo padrão, tema, modo de permissão.</div>
+        <button class="copy-btn" data-copy="claude config list">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude doctor</div>
+        <div class="cmd-desc">Diagnóstico: verifica instalação, versão, autenticação e rede.</div>
+        <button class="copy-btn" data-copy="claude doctor">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">claude update</div>
+        <div class="cmd-desc">Atualiza o Claude Code para a versão mais recente.</div>
+        <button class="copy-btn" data-copy="claude update">COPY</button>
+      </div>
+    </div>
+
+    <!-- SLASH -->
+    <div class="cmd-list" data-list="slash">
+      <div class="cmd-row">
+        <div class="cmd-code">/help</div>
+        <div class="cmd-desc">Lista todos os slash commands disponíveis na sessão atual.</div>
+        <button class="copy-btn" data-copy="/help">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/clear</div>
+        <div class="cmd-desc">Limpa o contexto da conversa. Começa do zero sem perder a sessão.</div>
+        <button class="copy-btn" data-copy="/clear">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/compact</div>
+        <div class="cmd-desc">Resume a conversa atual para economizar contexto em sessões longas.</div>
+        <button class="copy-btn" data-copy="/compact">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/model</div>
+        <div class="cmd-desc">Troca o modelo na hora — Opus, Sonnet ou Haiku, dependendo da tarefa.</div>
+        <button class="copy-btn" data-copy="/model">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/review</div>
+        <div class="cmd-desc">Pede code review dos arquivos modificados na branch atual.</div>
+        <button class="copy-btn" data-copy="/review">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/commit</div>
+        <div class="cmd-desc">Gera uma mensagem de commit baseada nas mudanças staged e executa o commit.</div>
+        <button class="copy-btn" data-copy="/commit">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/pr</div>
+        <div class="cmd-desc">Cria um Pull Request com descrição gerada automaticamente a partir dos diffs.</div>
+        <button class="copy-btn" data-copy="/pr">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/test</div>
+        <div class="cmd-desc">Gera ou executa testes para o arquivo em foco. Escolhe o framework pelo projeto.</div>
+        <button class="copy-btn" data-copy="/test">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/init</div>
+        <div class="cmd-desc">Cria um arquivo CLAUDE.md com regras e convenções do projeto.</div>
+        <button class="copy-btn" data-copy="/init">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/memory</div>
+        <div class="cmd-desc">Abre o CLAUDE.md para edição direta das preferências do projeto.</div>
+        <button class="copy-btn" data-copy="/memory">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/cost</div>
+        <div class="cmd-desc">Mostra o custo em tokens da sessão atual. Útil para acompanhar gastos.</div>
+        <button class="copy-btn" data-copy="/cost">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">/exit</div>
+        <div class="cmd-desc">Encerra a sessão. Ctrl+C também funciona.</div>
+        <button class="copy-btn" data-copy="/exit">COPY</button>
+      </div>
+    </div>
+
+    <!-- FLAGS -->
+    <div class="cmd-list" data-list="flags">
+      <div class="cmd-row">
+        <div class="cmd-code">--model opus</div>
+        <div class="cmd-desc">Força o uso de um modelo específico ao iniciar (opus, sonnet, haiku).</div>
+        <button class="copy-btn" data-copy="claude --model opus">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--dangerously-skip-permissions</div>
+        <div class="cmd-desc">Pula todos os prompts de confirmação. Use com cautela em ambientes isolados.</div>
+        <button class="copy-btn" data-copy="claude --dangerously-skip-permissions">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--add-dir ./pasta</div>
+        <div class="cmd-desc">Dá acesso a pastas adicionais fora do diretório atual.</div>
+        <button class="copy-btn" data-copy="claude --add-dir ../libs">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--verbose</div>
+        <div class="cmd-desc">Modo verboso: mostra todo o pensamento e chamadas de tool por baixo dos panos.</div>
+        <button class="copy-btn" data-copy="claude --verbose">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--output-format json</div>
+        <div class="cmd-desc">Retorna resposta como JSON estruturado. Ótimo para integrar em pipelines.</div>
+        <button class="copy-btn" data-copy='claude -p "..." --output-format json'>COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--allowed-tools Edit,Bash</div>
+        <div class="cmd-desc">Restringe quais ferramentas Claude pode usar na sessão.</div>
+        <button class="copy-btn" data-copy="claude --allowed-tools Edit,Read">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--permission-mode</div>
+        <div class="cmd-desc">Define modo de permissão: default, acceptEdits, plan, bypassPermissions.</div>
+        <button class="copy-btn" data-copy="claude --permission-mode plan">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">--session-id &lt;id&gt;</div>
+        <div class="cmd-desc">Inicia ou retoma uma sessão específica por ID.</div>
+        <button class="copy-btn" data-copy="claude --session-id abc123">COPY</button>
+      </div>
+    </div>
+
+    <!-- KEYS -->
+    <div class="cmd-list" data-list="keys">
+      <div class="cmd-row">
+        <div class="cmd-code">⌘ + L</div>
+        <div class="cmd-desc">Abre o chat do Claude no VSCode. No Windows/Linux: Ctrl + L.</div>
+        <button class="copy-btn" data-copy="Cmd+L">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">⌘ + I</div>
+        <div class="cmd-desc">Modo inline: pede edição direta no arquivo aberto sem sair do editor.</div>
+        <button class="copy-btn" data-copy="Cmd+I">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">⌘ + Esc</div>
+        <div class="cmd-desc">Abre Claude Code no terminal integrado do VSCode.</div>
+        <button class="copy-btn" data-copy="Cmd+Esc">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">Shift + Tab</div>
+        <div class="cmd-desc">No chat: alterna entre modos — ask, accept edits, plan mode.</div>
+        <button class="copy-btn" data-copy="Shift+Tab">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">Esc</div>
+        <div class="cmd-desc">Interrompe a resposta atual do Claude sem fechar a sessão.</div>
+        <button class="copy-btn" data-copy="Esc">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">Esc Esc</div>
+        <div class="cmd-desc">Dois Esc seguidos: volta na história, edita prompt anterior.</div>
+        <button class="copy-btn" data-copy="Esc Esc">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">Ctrl + R</div>
+        <div class="cmd-desc">Busca em conversas anteriores da sessão atual.</div>
+        <button class="copy-btn" data-copy="Ctrl+R">COPY</button>
+      </div>
+      <div class="cmd-row">
+        <div class="cmd-code">@ + arquivo</div>
+        <div class="cmd-desc">Menciona um arquivo específico no prompt — Claude abre e lê antes de responder.</div>
+        <button class="copy-btn" data-copy="@src/index.js">COPY</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- WORKFLOW -->
+<section id="workflow">
+  <div class="section-label">04 · Fluxo de trabalho</div>
+  <h2 class="section-title">Um <em>dia</em> real com Claude.</h2>
+  <p class="section-desc">
+    O jeito mais eficiente de integrar Claude na rotina de programação. Quatro passos, do setup ao merge.
+  </p>
+
+  <div class="workflow">
+    <div class="step">
+      <div class="step-num">PASSO 01</div>
+      <h4>Configure o projeto</h4>
+      <p>Rode <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/init</code> na raiz para gerar um CLAUDE.md com regras do time: convenções de commit, estilo, linguagens, framework.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">PASSO 02</div>
+      <h4>Descreva a tarefa</h4>
+      <p>Conte o que você quer em linguagem natural. Use <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">@arquivo</code> para dar contexto. Peça um plano antes de executar em tarefas grandes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">PASSO 03</div>
+      <h4>Revise os diffs</h4>
+      <p>Claude mostra cada alteração antes de aplicar. Aceite, rejeite ou peça ajustes. Use Shift+Tab para mudar para o modo de aceitação automática.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">PASSO 04</div>
+      <h4>Teste e commit</h4>
+      <p>Peça para rodar os testes com <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/test</code>, faça o commit com <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/commit</code> e crie o PR com <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/pr</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PLAYGROUND -->
+<section id="playground">
+  <div class="section-label">05 · Teste prompts</div>
+  <h2 class="section-title">Simule uma <em>conversa</em>.</h2>
+  <p class="section-desc">
+    Um demo do que você pode digitar. Clique nos prompts abaixo para ver como o Claude responderia, ou escreva o seu.
+  </p>
+
+  <div class="playground">
+    <div class="pg-input">
+      <span class="prefix">&gt;_</span>
+      <input type="text" id="pgInput" placeholder="Digite um prompt ou clique em um exemplo abaixo..." />
+    </div>
+    <div class="pg-output" id="pgOutput">
+      <span style="color:var(--ink-faint)">// Aguardando prompt...</span>
+    </div>
+  </div>
+
+  <div class="try-buttons">
+    <button class="try-btn" data-prompt="Explique esse projeto">Explique esse projeto</button>
+    <button class="try-btn" data-prompt="Refatore @utils.js para ES2024">Refatore @utils.js</button>
+    <button class="try-btn" data-prompt="Rode os testes e corrija falhas">Rode e corrija testes</button>
+    <button class="try-btn" data-prompt="Crie um endpoint REST para /users">Crie endpoint REST</button>
+    <button class="try-btn" data-prompt="/review">/review</button>
+    <button class="try-btn" data-prompt="/commit">/commit</button>
+    <button class="try-btn" data-prompt="Adicione TypeScript ao projeto">Adicione TypeScript</button>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section>
+  <div class="section-label">06 · Boas práticas</div>
+  <h2 class="section-title">Truques de quem <em>usa bem</em>.</h2>
+  <p class="section-desc">
+    Pequenos hábitos que transformam como você trabalha com IA no editor.
+  </p>
+
+  <div class="tips-grid">
+    <div class="tip">
+      <div class="tip-num">i</div>
+      <h4>Peça um plano primeiro</h4>
+      <p>Em tarefas complexas, use Shift+Tab para ativar o plan mode. Claude descreve a abordagem antes de tocar em arquivo — você aprova, e aí ele executa.</p>
+    </div>
+    <div class="tip">
+      <div class="tip-num">ii</div>
+      <h4>Contextualize com @</h4>
+      <p>Sempre que possível, mencione arquivos explicitamente. Claude lê antes de responder — isso elimina metade dos erros por falta de contexto.</p>
+    </div>
+    <div class="tip">
+      <div class="tip-num">iii</div>
+      <h4>Use CLAUDE.md</h4>
+      <p>Documente regras de estilo, libs proibidas, padrões de commit. Claude segue à risca — é como um onboarding permanente pra IA do seu time.</p>
+    </div>
+    <div class="tip">
+      <div class="tip-num">iv</div>
+      <h4>Compacte sessões longas</h4>
+      <p>Depois de muito ir e vir, rode <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/compact</code>. Resume o histórico sem perder o essencial e libera contexto pra tarefas novas.</p>
+    </div>
+    <div class="tip">
+      <div class="tip-num">v</div>
+      <h4>Escolha o modelo certo</h4>
+      <p>Opus para tarefas pesadas de raciocínio. Sonnet para o dia a dia. Haiku para coisas simples e rápidas. Use <code style="color:var(--accent);font-family:'JetBrains Mono',monospace">/model</code> para trocar na hora.</p>
+    </div>
+    <div class="tip">
+      <div class="tip-num">vi</div>
+      <h4>Deixe Claude testar</h4>
+      <p>Não se limite a geração. Peça para rodar testes, fazer build, debugar o output. O feedback loop dele é mais rápido que o seu.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-deco">✻</div>
+  <p>CLAUDE × VSCODE · GUIA INTERATIVO · FEITO COM ♥ E MUITO CAFÉ</p>
+</footer>
+
+<script>
+  // Tabs
+  const tabs = document.querySelectorAll('.cmd-tab');
+  const lists = document.querySelectorAll('.cmd-list');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      lists.forEach(l => l.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelector(`[data-list="${tab.dataset.tab}"]`).classList.add('active');
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const text = btn.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = btn.textContent;
+        btn.textContent = 'COPIADO ✓';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch(e) {
+        btn.textContent = 'ERRO';
+      }
+    });
+  });
+
+  // Playground
+  const pgInput = document.getElementById('pgInput');
+  const pgOutput = document.getElementById('pgOutput');
+
+  const responses = {
+    "Explique esse projeto": `<span style="color:var(--ink-faint)">⎿ Lendo estrutura do projeto...</span>
+<span style="color:var(--ink-faint)">⎿ package.json, README.md, src/</span>
+
+<span style="color:var(--accent)">Este é um projeto React 18 com TypeScript. A arquitetura segue um padrão modular com:</span>
+
+  <span style="color:var(--yellow)">src/components/</span>   componentes reutilizáveis
+  <span style="color:var(--yellow)">src/hooks/</span>        custom hooks
+  <span style="color:var(--yellow)">src/services/</span>     integração com API
+  <span style="color:var(--yellow)">src/utils/</span>        funções auxiliares
+
+<span style="color:var(--ink-dim)">O entry point é src/main.tsx. Quer que eu explique alguma parte específica?</span>`,
+
+    "Refatore @utils.js para ES2024": `<span style="color:var(--ink-faint)">⎿ Lendo utils.js (127 linhas)</span>
+<span style="color:var(--ink-faint)">⎿ Analisando sintaxe...</span>
+
+<span style="color:var(--accent)">Vou modernizar utils.js com:</span>
+  • <span style="color:var(--green)">+</span> Optional chaining (?.)
+  • <span style="color:var(--green)">+</span> Nullish coalescing (??)
+  • <span style="color:var(--green)">+</span> Array.at() para índices negativos
+  • <span style="color:var(--green)">+</span> Object.hasOwn()
+  • <span style="color:var(--red)">-</span> Callbacks substituídos por async/await
+
+<span style="color:var(--ink-dim)">Edit(utils.js) +34 -41 linhas. Aplicar mudanças? [y/n]</span>`,
+
+    "Rode os testes e corrija falhas": `<span style="color:var(--ink-faint)">⎿ Bash: npm test</span>
+<span style="color:var(--ink-faint)">⎿ Executando 47 testes...</span>
+
+<span style="color:var(--red)">✗ FAIL</span>  auth.test.js > login retorna token
+<span style="color:var(--red)">✗ FAIL</span>  api.test.js > fetch trata erro 500
+
+<span style="color:var(--accent)">Encontrei 2 falhas. Analisando causas...</span>
+
+<span style="color:var(--ink-dim)">O primeiro erro é um mock desatualizado. O segundo é</span>
+<span style="color:var(--ink-dim)">um handler que não captura rejection. Posso corrigir os dois?</span>`,
+
+    "Crie um endpoint REST para /users": `<span style="color:var(--ink-faint)">⎿ Detectado: Express + TypeScript</span>
+
+<span style="color:var(--accent)">Vou criar um CRUD completo em src/routes/users.ts:</span>
+
+  <span style="color:var(--blue)">GET</span>    /users        lista usuários
+  <span style="color:var(--blue)">GET</span>    /users/:id    busca por ID
+  <span style="color:var(--blue)">POST</span>   /users        cria usuário
+  <span style="color:var(--blue)">PUT</span>    /users/:id    atualiza
+  <span style="color:var(--blue)">DELETE</span> /users/:id    remove
+
+<span style="color:var(--ink-dim)">Com validação via Zod e integração ao controller existente.</span>
+<span style="color:var(--ink-dim)">Create(src/routes/users.ts) +89 linhas</span>`,
+
+    "/review": `<span style="color:var(--ink-faint)">⎿ git diff HEAD~1</span>
+<span style="color:var(--ink-faint)">⎿ 3 arquivos alterados, +127 -45</span>
+
+<span style="color:var(--accent)">Code review:</span>
+
+  <span style="color:var(--green)">✓</span> Nomenclatura consistente
+  <span style="color:var(--green)">✓</span> Tipos TypeScript bem definidos
+  <span style="color:var(--yellow)">△</span> Função handleSubmit tem 47 linhas — considere quebrar
+  <span style="color:var(--red)">✗</span> api.ts:42 — senha logada em plaintext
+  <span style="color:var(--yellow)">△</span> Faltam testes para o novo endpoint
+
+<span style="color:var(--ink-dim)">Quer que eu corrija os pontos críticos?</span>`,
+
+    "/commit": `<span style="color:var(--ink-faint)">⎿ git status</span>
+<span style="color:var(--ink-faint)">⎿ 4 arquivos em stage</span>
+
+<span style="color:var(--accent)">Mensagem sugerida:</span>
+
+  <span style="color:var(--yellow)">feat(auth):</span> adiciona fluxo de recuperação de senha
+
+  - Implementa endpoint POST /auth/reset
+  - Adiciona template de email em services/mail
+  - Cria testes unitários com cobertura de 94%
+
+<span style="color:var(--ink-dim)">Executar commit? [y/n]</span>`,
+
+    "Adicione TypeScript ao projeto": `<span style="color:var(--ink-faint)">⎿ Detectado: projeto JavaScript (Node 20)</span>
+
+<span style="color:var(--accent)">Plano de migração em 5 etapas:</span>
+
+  <span style="color:var(--yellow)">1.</span> Instalar typescript + @types (tsx, node, jest)
+  <span style="color:var(--yellow)">2.</span> Criar tsconfig.json (strict mode)
+  <span style="color:var(--yellow)">3.</span> Renomear .js → .ts incrementalmente
+  <span style="color:var(--yellow)">4.</span> Atualizar build script e paths
+  <span style="color:var(--yellow)">5.</span> Configurar ESLint com typescript-eslint
+
+<span style="color:var(--ink-dim)">Começo pela etapa 1? Vou rodar npm install.</span>`
+  };
+
+  function typeResponse(text) {
+    pgOutput.innerHTML = '';
+    let i = 0;
+    const speed = 8;
+    const interval = setInterval(() => {
+      if (i >= text.length) {
+        clearInterval(interval);
+        return;
+      }
+      pgOutput.innerHTML = text.substring(0, i + 1);
+      i++;
+    }, speed);
+  }
+
+  function handlePrompt(prompt) {
+    pgInput.value = prompt;
+    const resp = responses[prompt] || `<span style="color:var(--ink-faint)">⎿ Processando...</span>
+
+<span style="color:var(--accent)">Esse é um demo visual do Claude Code.</span>
+
+<span style="color:var(--ink-dim)">Para testar de verdade, instale o CLI:</span>
+
+  <span style="color:var(--yellow)">npm install -g @anthropic-ai/claude-code</span>
+
+<span style="color:var(--ink-dim)">Depois rode <span style="color:var(--accent)">claude</span> no diretório do seu projeto.</span>`;
+    typeResponse(resp);
+  }
+
+  document.querySelectorAll('.try-btn').forEach(btn => {
+    btn.addEventListener('click', () => handlePrompt(btn.dataset.prompt));
+  });
+
+  pgInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && pgInput.value.trim()) {
+      handlePrompt(pgInput.value.trim());
+    }
+  });
+
+  // Smooth reveal on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('section').forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(30px)';
+    s.style.transition = 'opacity 0.8s, transform 0.8s';
+    observer.observe(s);
+  });
+</script>
+
+</body>
+</html>
